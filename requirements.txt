@@ -1,0 +1,14 @@
+Django>=5.0
+djangorestframework
+djangorestframework-simplejwt
+django-cors-headers
+drf-spectacular
+channels
+channels-redis
+daphne
+celery
+redis
+django-filter
+Pillow
+python-decouple
+psycopg2-binary
