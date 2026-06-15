@@ -1,13 +1,14 @@
 ---
 # COFINANCE CI — Project Status
 
-## Phase actuelle : 2 — credits + repayments
+## Phase actuelle : 3 — insurance + notifications
 ## Dernière mise à jour : 14/06/2026
 
 ## Phases complétées
 - [x] Phase 0 — Init
 - [x] Phase 1 — accounts
 - [x] Phase 2 — credits + repayments
+- [x] Phase 3 — insurance + notifications
 
 ## Ce qui est fait (détail)
 ### Phase 0 — Init
@@ -16,52 +17,39 @@
 
 ### Phase 1 — accounts
 - Modèle User custom (AbstractUser + rôles CLIENT/AGENT/ADMIN)
-- Serializers : Register, Login, UserProfile, UserList
-- Views : RegisterView, LoginView, ProfileView, UserListView (admin)
-- Permissions : IsAdmin, IsAgent, IsClient, IsAdminOrAgent
+- Authentification JWT, permissions, profils
 - Endpoints : `/api/auth/*`, `/api/users/*`
-- Documentation drf-spectacular sur tous les endpoints
 
 ### Phase 2 — credits + repayments
-- **Modèles credits** (`apps/credits/models.py`) :
-  - LoanApplication (client, agent, amount, purpose, status, eligibility_score, documents)
-  - RepaymentSchedule (loan, installment_number, due_date, amount_due, is_paid)
-- **Services credits** (`apps/credits/services.py`) :
-  - `calculate_eligibility_score()` — score sur 100 basé sur montant et historique
-  - `generate_repayment_schedule()` — génération des échéances
-- **Vues credits** :
-  - LoanApplicationCreateView (client soumet)
-  - MyLoanListView (client voit ses demandes)
-  - LoanApplicationDetailView (client suit son dossier)
-  - LoanApplicationUpdateStatusView (agent change statut)
-  - LoanListAdminView (admin voit tout)
-- **Endpoints credits** : `/api/credits/apply/`, `/api/credits/my-loans/`, `/api/credits/{id}/`, `/api/credits/{id}/update-status/`, `/api/credits/`
+- LoanApplication, RepaymentSchedule, Payment
+- Workflow de crédit (soumission → analyse → approbation → décaissement)
+- Calcul de score d'éligibilité et pénalités
+- Échéancier de remboursement
+- Tâches Celery : alertes J-3 et J+1
+- Endpoints : `/api/credits/*`, `/api/repayments/*`
 
-- **Modèle repayments** (`apps/repayments/models.py`) :
-  - Payment (schedule, amount_paid, recorded_by, payment_method, penalty)
-- **Services repayments** (`apps/repayments/services.py`) :
-  - `calculate_penalty()` — 2% du montant dû par jour de retard
-  - `get_recovery_rate()` — taux de recouvrement
-- **Vues repayments** :
-  - RecordPaymentView (agent enregistre, marque échéance payée)
-  - ClientPaymentHistoryView (client consulte)
-  - RepaymentScheduleView (client voit son échéancier)
-- **Endpoints repayments** : `/api/repayments/pay/`, `/api/repayments/history/`, `/api/repayments/schedule/`
+### Phase 3 — insurance + notifications
+- **Modèles insurance** (`apps/insurance/models.py`) :
+  - InsuranceProduct (name, description, premium, coverage_type, duration_days)
+  - Subscription (client, product, start_date, end_date, is_active)
+- **Services insurance** (`apps/insurance/services.py`) :
+  - `check_expiring_subscriptions()` — tâche Celery J-15 avant fin → Notification
+- **Vues insurance** : InsuranceProductListView, SubscribeView, MySubscriptionsView
+- **Endpoints insurance** : `/api/insurance/products/`, `/api/insurance/subscribe/`, `/api/insurance/my-subscriptions/`
 
-- **Notifications** (`apps/notifications/models.py`) :
-  - Notification (recipient, message, is_read, created_at)
+- **Modèle Notification enrichi** (`apps/notifications/models.py`) :
+  - Nouveaux champs : title, notif_type (CREDIT_STATUS, PAYMENT, INSURANCE, CHAT), related_object_id
+- **Signaux** (`apps/notifications/signals.py`) :
+  - `post_save` LoanApplication → notif changement de statut
+  - `post_save` Payment → notif confirmation de paiement
+  - `post_save` Subscription → notif confirmation de souscription
+- **Vues notifications** : NotificationListView, MarkAsReadView, MarkAllAsReadView
+- **Endpoints notifications** : `/api/notifications/`, `/api/notifications/{id}/read/`, `/api/notifications/read-all/`
 
-- **Tâches Celery** (`apps/repayments/tasks.py`) :
-  - `send_due_date_alert()` — J-3 avant échéance
-  - `send_overdue_alert()` — J+1 après échéance + pénalité
-
-- **Configuration Celery** :
-  - `config/celery.py` — app Celery avec autodiscover
-  - `config/__init__.py` — import celery_app
-  - Settings : broker Redis, timezone Africa/Abidjan
+- **Configuration** : AppConfig avec `ready()` pour charger les signaux
 
 ## Bloquants / points d'attention
 - Aucun
 
 ## Prochaine étape
-- Phase 3 — Application `insurance` : modèles et endpoints d'assurance
+- Phase 4 — Application `chat` : WebSocket, messagerie temps réel
