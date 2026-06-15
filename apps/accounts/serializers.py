@@ -32,15 +32,27 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class LoginSerializer(serializers.Serializer):
-    username = serializers.CharField()
+    email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
 
     def validate(self, attrs):
+        email = attrs['email']
+        password = attrs['password']
         user = authenticate(
             request=self.context.get('request'),
-            username=attrs['username'],
-            password=attrs['password'],
+            username=email,
+            password=password,
         )
+        if not user:
+            try:
+                user_obj = User.objects.get(email=email)
+                user = authenticate(
+                    request=self.context.get('request'),
+                    username=user_obj.username,
+                    password=password,
+                )
+            except User.DoesNotExist:
+                pass
         if not user:
             raise serializers.ValidationError("Identifiants invalides.")
         attrs['user'] = user

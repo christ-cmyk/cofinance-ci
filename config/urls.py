@@ -17,3 +17,6 @@ urlpatterns = [
     path('chat/', TemplateView.as_view(template_name='chat/room.html'), name='chat-room'),
     path('api/dashboard/', include('apps.dashboard.urls')),
 ]
+
+from django.contrib.staticfiles.urls import staticfiles_urlpatterns
+urlpatterns += staticfiles_urlpatterns()

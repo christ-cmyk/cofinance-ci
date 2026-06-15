@@ -43,7 +43,7 @@ class MarkAsReadView(generics.UpdateAPIView):
         return Response(self.get_serializer(notification).data)
 
 
-@extend_schema(
+@extend_schema_view(
     patch=extend_schema(
         summary="Tout marquer comme lu",
         description="Marque toutes les notifications de l'utilisateur comme lues.",
@@ -52,6 +52,7 @@ class MarkAsReadView(generics.UpdateAPIView):
     ),
 )
 class MarkAllAsReadView(generics.GenericAPIView):
+    serializer_class = NotificationSerializer
     permission_classes = [IsAuthenticated]
 
     def patch(self, request, *args, **kwargs):

@@ -98,7 +98,7 @@ class AssignAgentView(generics.UpdateAPIView):
         return Response(ConversationListSerializer(conversation).data)
 
 
-@extend_schema(
+@extend_schema_view(
     patch=extend_schema(
         summary="Fermer une conversation",
         description="Ferme une conversation. Réservé à l'agent ou l'admin assigné.",
@@ -107,6 +107,7 @@ class AssignAgentView(generics.UpdateAPIView):
     ),
 )
 class CloseConversationView(generics.UpdateAPIView):
+    serializer_class = ConversationListSerializer
     permission_classes = [IsAuthenticated, IsAdminOrAgent]
 
     def get_queryset(self):

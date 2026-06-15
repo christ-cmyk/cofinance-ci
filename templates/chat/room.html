@@ -57,7 +57,7 @@
     <div class="container">
         <div class="login-box" id="loginBox">
             <h2>Connexion</h2>
-            <input type="text" id="loginUsername" placeholder="Nom d'utilisateur" value="demo_client">
+            <input type="email" id="loginEmail" placeholder="Email" value="client1@cofinance.ci">
             <input type="password" id="loginPassword" placeholder="Mot de passe" value="demo1234">
             <select id="loginRole">
                 <option value="CLIENT">Client</option>
@@ -101,13 +101,13 @@
         let typingTimeout = null;
 
         async function login() {
-            const username = document.getElementById('loginUsername').value;
+            const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
             try {
                 const res = await fetch('/api/auth/login/', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username, password}),
+                    body: JSON.stringify({email, password}),
                 });
                 const data = await res.json();
                 if (!res.ok) { alert('Erreur: ' + JSON.stringify(data)); return; }
