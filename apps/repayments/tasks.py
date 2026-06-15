@@ -14,11 +14,14 @@ def send_due_date_alert():
     for schedule in schedules:
         Notification.objects.create(
             recipient=schedule.loan.client,
+            title="Rappel d'échéance",
             message=(
                 f"Rappel : votre échéance #{schedule.installment_number} "
                 f"de {schedule.amount_due} FCFA arrive à échéance le "
                 f"{schedule.due_date:%d/%m/%Y}."
             ),
+            notif_type=Notification.NotifType.PAYMENT,
+            related_object_id=schedule.pk,
         )
     return f"{schedules.count()} alertes d'échéance envoyées"
 
@@ -36,11 +39,14 @@ def send_overdue_alert():
         penalty = calculate_penalty(schedule)
         Notification.objects.create(
             recipient=schedule.loan.client,
+            title="Retard de paiement",
             message=(
                 f"Retard de paiement : échéance #{schedule.installment_number} "
                 f"de {schedule.amount_due} FCFA due le {schedule.due_date:%d/%m/%Y}. "
                 f"Pénalité appliquée : {penalty} FCFA."
             ),
+            notif_type=Notification.NotifType.PAYMENT,
+            related_object_id=schedule.pk,
         )
         count += 1
     return f"{count} alertes de retard envoyées"

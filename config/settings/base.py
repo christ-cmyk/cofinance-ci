@@ -30,7 +30,7 @@ INSTALLED_APPS = [
     'apps.credits',
     'apps.repayments',
     'apps.insurance',
-    'apps.notifications',
+    'apps.notifications.apps.NotificationsConfig',
     'apps.chat',
     'apps.dashboard',
 ]
