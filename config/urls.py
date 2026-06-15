@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import TemplateView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 urlpatterns = [
@@ -13,5 +14,6 @@ urlpatterns = [
     path('api/insurance/', include('apps.insurance.urls')),
     path('api/notifications/', include('apps.notifications.urls')),
     path('api/chat/', include('apps.chat.urls')),
+    path('chat/', TemplateView.as_view(template_name='chat/room.html'), name='chat-room'),
     path('api/dashboard/', include('apps.dashboard.urls')),
 ]
