@@ -1,0 +1,57 @@
+[
+{
+    "model": "insurance.insuranceproduct",
+    "pk": 1,
+    "fields": {
+        "name": "Assurance Vie Essentielle",
+        "description": "Couverture vie de base avec capital décès de 500 000 FCFA.",
+        "premium": "2500.00",
+        "coverage_type": "VIE",
+        "duration_days": 365
+    }
+},
+{
+    "model": "insurance.insuranceproduct",
+    "pk": 2,
+    "fields": {
+        "name": "Assurance Vie Premium",
+        "description": "Couverture vie renforcée avec capital décès de 1 500 000 FCFA.",
+        "premium": "5000.00",
+        "coverage_type": "VIE",
+        "duration_days": 365
+    }
+},
+{
+    "model": "insurance.insuranceproduct",
+    "pk": 3,
+    "fields": {
+        "name": "Décès & Invalidité Standard",
+        "description": "Protection décès et invalidité permanente avec indemnité de 2 000 000 FCFA.",
+        "premium": "10000.00",
+        "coverage_type": "DECES_INVALIDITE",
+        "duration_days": 365
+    }
+},
+{
+    "model": "insurance.insuranceproduct",
+    "pk": 4,
+    "fields": {
+        "name": "Décès & Invalidité Plus",
+        "description": "Protection décès et invalidité avec indemnités journalières de 10 000 FCFA.",
+        "premium": "15000.00",
+        "coverage_type": "DECES_INVALIDITE",
+        "duration_days": 365
+    }
+},
+{
+    "model": "insurance.insuranceproduct",
+    "pk": 5,
+    "fields": {
+        "name": "Toute Risque Max",
+        "description": "Couverture complète vie, décès et invalidité avec garanties étendues jusqu'à 5 000 000 FCFA.",
+        "premium": "25000.00",
+        "coverage_type": "DECES_INVALIDITE",
+        "duration_days": 365
+    }
+}
+]
