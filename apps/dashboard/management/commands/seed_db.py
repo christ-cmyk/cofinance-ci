@@ -19,62 +19,89 @@ class Command(BaseCommand):
         products = self._create_insurance_products()
         loans = self._create_loan_applications(users['clients'], users['agents'])
         self._create_repayment_schedules(loans)
-        self._create_insurance_subscriptions(users['clients'], products, users['agents'])
-        self._create_chat_conversations(users['clients'], users['agents'], users['admin'])
+        self._create_insurance_subscriptions(users['clients'], products)
+        self._create_chat_conversations(users['clients'], users['agents'])
 
         self.stdout.write(self.style.SUCCESS('Database seeded successfully!'))
 
+    def _get_or_create_user(self, username, email, password, role, phone, region,
+                            is_staff=False, is_superuser=False):
+        user, created = User.objects.get_or_create(
+            username=username,
+            defaults=dict(
+                email=email,
+                role=role,
+                phone=phone,
+                region=region,
+                is_staff=is_staff,
+                is_superuser=is_superuser,
+            ),
+        )
+        if created:
+            user.set_password(password)
+            user.save()
+            self.stdout.write(f'  Created {role.lower()}: {username} / {password}')
+        else:
+            self.stdout.write(f'  Already exists: {username}')
+        return user
+
     def _create_users(self):
-        admin = User.objects.create_superuser(
+        admin = self._get_or_create_user(
             username='admin', email='admin@cofinance.ci',
             password='admin1234', role='ADMIN',
             phone='+2250100000000', region='Abidjan',
+            is_staff=True, is_superuser=True,
         )
-        self.stdout.write(f'  Created admin: admin / admin1234')
 
         agents = []
         for i in range(1, 4):
-            agent = User.objects.create_user(
+            agent = self._get_or_create_user(
                 username=f'agent{i}', email=f'agent{i}@cofinance.ci',
                 password='demo1234', role='AGENT',
-                phone=f'+225010000000{i}', region=['Abidjan', 'Bouaké', 'Abidjan'][i - 1],
+                phone=f'+225010000000{i}',
+                region=['Abidjan', 'Bouaké', 'Abidjan'][i - 1],
             )
             agents.append(agent)
-            self.stdout.write(f'  Created agent: agent{i} / demo1234')
 
         regions = ['Abidjan', 'Bouaké', 'Daloa', 'Yamoussoukro', 'San-Pédro',
                    'Korhogo', 'Man', 'Gagnoa', 'Bouaflé', 'Divo']
         clients = []
         for i in range(1, 11):
-            client = User.objects.create_user(
+            client = self._get_or_create_user(
                 username=f'client{i}', email=f'client{i}@cofinance.ci',
                 password='demo1234', role='CLIENT',
                 phone=f'+22501000000{i + 9:02d}', region=regions[i - 1],
             )
             clients.append(client)
-            self.stdout.write(f'  Created client: client{i} / demo1234')
 
         return {'admin': admin, 'agents': agents, 'clients': clients}
 
     def _create_insurance_products(self):
         products_data = [
-            ('Assurance Vie Essentielle', 'Couverture vie de base avec capital décès', Decimal('2500'), 'VIE', 365),
-            ('Assurance Vie Premium', 'Couverture vie renforcée avec capital décès et invalidité', Decimal('5000'), 'VIE', 365),
-            ('Décès & Invalidité Standard', 'Protection décès et invalidité permanente', Decimal('10000'), 'DECES_INVALIDITE', 365),
-            ('Décès & Invalidité Plus', 'Protection décès et invalidité avec indemnités journalières', Decimal('15000'), 'DECES_INVALIDITE', 365),
-            ('Toute Risque Max', 'Couverture complète vie, décès et invalidité avec garanties étendues', Decimal('25000'), 'DECES_INVALIDITE', 365),
+            ('Assurance Vie Essentielle', 'Couverture vie de base avec capital décès de 500 000 FCFA.', Decimal('2500'), 'VIE', 365),
+            ('Assurance Vie Premium', 'Couverture vie renforcée avec capital décès de 1 500 000 FCFA.', Decimal('5000'), 'VIE', 365),
+            ('Décès & Invalidité Standard', 'Protection décès et invalidité permanente avec indemnité de 2 000 000 FCFA.', Decimal('10000'), 'DECES_INVALIDITE', 365),
+            ('Décès & Invalidité Plus', 'Protection décès et invalidité avec indemnités journalières de 10 000 FCFA.', Decimal('15000'), 'DECES_INVALIDITE', 365),
+            ('Toute Risque Max', 'Couverture complète vie, décès et invalidité jusqu\'à 5 000 000 FCFA.', Decimal('25000'), 'DECES_INVALIDITE', 365),
         ]
         products = []
         for name, desc, premium, cov, dur in products_data:
-            p = InsuranceProduct.objects.create(
-                name=name, description=desc, premium=premium,
-                coverage_type=cov, duration_days=dur,
+            p, created = InsuranceProduct.objects.get_or_create(
+                name=name,
+                defaults=dict(
+                    description=desc, premium=premium,
+                    coverage_type=cov, duration_days=dur,
+                ),
             )
             products.append(p)
-        self.stdout.write(f'  Created {len(products)} insurance products')
+        self.stdout.write(f'  {len(products)} insurance products ready')
         return products
 
     def _create_loan_applications(self, clients, agents):
+        if LoanApplication.objects.count() > 0:
+            self.stdout.write('  Loan applications already exist, skipping')
+            return LoanApplication.objects.all()
+
         purposes = [
             'Achat de matériel agricole',
             'Financement petit commerce',
@@ -127,6 +154,9 @@ class Command(BaseCommand):
         return loans
 
     def _create_repayment_schedules(self, loans):
+        if RepaymentSchedule.objects.count() > 0:
+            self.stdout.write('  Repayment schedules already exist, skipping')
+            return
         count = 0
         for loan in loans:
             if loan.status in [LoanApplication.Status.APPROVED, LoanApplication.Status.DISBURSED]:
@@ -140,7 +170,10 @@ class Command(BaseCommand):
                     count += 1
         self.stdout.write(f'  Created {count} repayment schedules')
 
-    def _create_insurance_subscriptions(self, clients, products, agents):
+    def _create_insurance_subscriptions(self, clients, products):
+        if Subscription.objects.count() > 0:
+            self.stdout.write('  Subscriptions already exist, skipping')
+            return
         count = 0
         for i in range(8):
             client = clients[i % 10]
@@ -157,13 +190,11 @@ class Command(BaseCommand):
             count += 1
         self.stdout.write(f'  Created {count} subscriptions')
 
-    def _create_chat_conversations(self, clients, agents, admin):
-        topics = [
-            'Question sur mon crédit',
-            'Problème de remboursement',
-            'Information assurance',
-        ]
-        messages = [
+    def _create_chat_conversations(self, clients, agents):
+        if Conversation.objects.count() > 0:
+            self.stdout.write('  Conversations already exist, skipping')
+            return
+        messages_data = [
             ['Bonjour, j\'ai une question sur ma demande de crédit.', 'Bien sûr, je vous écoute.', 'Merci pour votre aide !'],
             ['Je n\'arrive pas à effectuer mon remboursement.', 'Je vais vérifier votre dossier.', 'Problème résolu, merci.'],
             ['Pouvez-vous m\'informer sur les assurances ?', 'Voici nos différentes formules disponibles.', 'Merci, je vais souscrire.'],
@@ -174,7 +205,7 @@ class Command(BaseCommand):
             conv = Conversation.objects.create(
                 client=client, agent=agent, status='CLOSED',
             )
-            for j, text in enumerate(messages[i]):
+            for j, text in enumerate(messages_data[i]):
                 sender = client if j % 2 == 0 else agent
                 Message.objects.create(
                     conversation=conv,
