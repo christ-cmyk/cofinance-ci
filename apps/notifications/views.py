@@ -1,7 +1,7 @@
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiResponse
 
 from .models import Notification
 from .serializers import NotificationSerializer
@@ -43,11 +43,12 @@ class MarkAsReadView(generics.UpdateAPIView):
         return Response(self.get_serializer(notification).data)
 
 
-@extend_schema_view(
+@extend_schema(
     patch=extend_schema(
         summary="Tout marquer comme lu",
         description="Marque toutes les notifications de l'utilisateur comme lues.",
-        tags=["Notifications"],
+        responses={200: OpenApiResponse(description='Toutes les notifications marquées comme lues')},
+        tags=['Notifications'],
     ),
 )
 class MarkAllAsReadView(generics.GenericAPIView):

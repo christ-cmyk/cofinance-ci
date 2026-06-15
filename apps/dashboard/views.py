@@ -4,7 +4,8 @@ from django.utils import timezone
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers
 from apps.accounts.permissions import IsAdmin
 from apps.credits.models import LoanApplication, RepaymentSchedule
 from apps.repayments.models import Payment
@@ -18,6 +19,15 @@ class DashboardStatsView(generics.GenericAPIView):
     @extend_schema(
         summary="Statistiques du tableau de bord",
         description="Retourne les indicateurs clés (KPI) pour l'administration : crédits, remboursements, assurances, support.",
+        responses={200: inline_serializer(
+            name='DashboardStats',
+            fields={
+                'loans': serializers.DictField(),
+                'repayments': serializers.DictField(),
+                'insurance': serializers.DictField(),
+                'support': serializers.DictField(),
+            },
+        )},
         tags=["Administration"],
     )
     def get(self, request, *args, **kwargs):

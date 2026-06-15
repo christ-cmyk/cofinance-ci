@@ -119,6 +119,10 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'COFINANCE CI API',
     'VERSION': '1.0.0',
+    'ENUM_NAME_OVERRIDES': {
+        'LoanStatusEnum': 'apps.credits.models.LoanApplication.Status',
+        'ConversationStatusEnum': 'apps.chat.models.Conversation.Status',
+    },
 }
 
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')

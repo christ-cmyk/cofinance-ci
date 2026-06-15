@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiResponse
 
 from apps.accounts.permissions import IsAdmin, IsAdminOrAgent, IsClient
 from .models import Conversation
@@ -98,11 +98,12 @@ class AssignAgentView(generics.UpdateAPIView):
         return Response(ConversationListSerializer(conversation).data)
 
 
-@extend_schema_view(
+@extend_schema(
     patch=extend_schema(
         summary="Fermer une conversation",
         description="Ferme une conversation. Réservé à l'agent ou l'admin assigné.",
-        tags=["Chat"],
+        responses={200: OpenApiResponse(description='Conversation fermée avec succès')},
+        tags=['Chat'],
     ),
 )
 class CloseConversationView(generics.UpdateAPIView):

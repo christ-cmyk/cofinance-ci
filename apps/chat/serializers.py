@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from .models import Conversation, Message
 
@@ -21,6 +22,7 @@ class ConversationListSerializer(serializers.ModelSerializer):
             'status', 'created_at', 'updated_at', 'last_message',
         ]
 
+    @extend_schema_field(serializers.CharField(allow_null=True))
     def get_last_message(self, obj):
         msg = obj.messages.order_by('-sent_at').first()
         if msg:
