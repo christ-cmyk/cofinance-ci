@@ -6,12 +6,12 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.prod')
 django_asgi_app = get_asgi_application()
 
 from channels.routing import ProtocolTypeRouter, URLRouter
-from channels.auth import AuthMiddlewareStack
+from apps.chat.middleware import JWTAuthMiddlewareStack
 from apps.chat import routing as chat_routing
 
 application = ProtocolTypeRouter({
     'http': django_asgi_app,
-    'websocket': AuthMiddlewareStack(
+    'websocket': JWTAuthMiddlewareStack(
         URLRouter(chat_routing.websocket_urlpatterns)
     ),
 })
