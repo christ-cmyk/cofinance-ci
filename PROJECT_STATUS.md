@@ -1,7 +1,7 @@
 ---
 # COFINANCE CI — Project Status
 
-## Phase actuelle : 3 — insurance + notifications
+## Phase actuelle : 4 — chat (Support client temps réel)
 ## Dernière mise à jour : 14/06/2026
 
 ## Phases complétées
@@ -9,6 +9,7 @@
 - [x] Phase 1 — accounts
 - [x] Phase 2 — credits + repayments
 - [x] Phase 3 — insurance + notifications
+- [x] Phase 4 — chat
 
 ## Ce qui est fait (détail)
 ### Phase 0 — Init
@@ -29,27 +30,42 @@
 - Endpoints : `/api/credits/*`, `/api/repayments/*`
 
 ### Phase 3 — insurance + notifications
-- **Modèles insurance** (`apps/insurance/models.py`) :
-  - InsuranceProduct (name, description, premium, coverage_type, duration_days)
-  - Subscription (client, product, start_date, end_date, is_active)
-- **Services insurance** (`apps/insurance/services.py`) :
-  - `check_expiring_subscriptions()` — tâche Celery J-15 avant fin → Notification
-- **Vues insurance** : InsuranceProductListView, SubscribeView, MySubscriptionsView
-- **Endpoints insurance** : `/api/insurance/products/`, `/api/insurance/subscribe/`, `/api/insurance/my-subscriptions/`
+- InsuranceProduct, Subscription avec tâche Celery J-15
+- Notification enrichie (title, notif_type, related_object_id)
+- Signaux : LoanApplication, Payment, Subscription → Notification
+- Endpoints : `/api/insurance/*`, `/api/notifications/*`
 
-- **Modèle Notification enrichi** (`apps/notifications/models.py`) :
-  - Nouveaux champs : title, notif_type (CREDIT_STATUS, PAYMENT, INSURANCE, CHAT), related_object_id
-- **Signaux** (`apps/notifications/signals.py`) :
-  - `post_save` LoanApplication → notif changement de statut
-  - `post_save` Payment → notif confirmation de paiement
-  - `post_save` Subscription → notif confirmation de souscription
-- **Vues notifications** : NotificationListView, MarkAsReadView, MarkAllAsReadView
-- **Endpoints notifications** : `/api/notifications/`, `/api/notifications/{id}/read/`, `/api/notifications/read-all/`
-
-- **Configuration** : AppConfig avec `ready()` pour charger les signaux
+### Phase 4 — chat
+- **Modèles** (`apps/chat/models.py`) :
+  - Conversation (client, agent, status OPEN/ASSIGNED/CLOSED, timestamps)
+  - Message (conversation, sender, content, sent_at, is_read)
+- **WebSocket Consumer** (`apps/chat/consumers.py`) :
+  - `ChatConsumer(AsyncJsonWebsocketConsumer)` — connexion, déconnexion, messages, typing indicator
+  - Vérification d'accès par rôle (client/agent/admin)
+  - Sauvegarde persistante des messages via `database_sync_to_async`
+- **Middleware JWT WebSocket** (`apps/chat/middleware.py`) :
+  - `JWTAuthMiddleware` — extrait token JWT du query string `?token=...`
+  - `JWTAuthMiddlewareStack` — compose avec `AuthMiddlewareStack` de Channels
+- **REST views** (`apps/chat/views.py`) :
+  - ConversationCreateView (client crée)
+  - ConversationListView (client voit ses convs, agent/admin voit toutes)
+  - ConversationDetailView (historique des messages)
+  - AssignAgentView (admin assigne un agent)
+  - CloseConversationView (agent/admin ferme)
+- **Endpoints REST** :
+  - `GET/POST /api/chat/conversations/`
+  - `POST /api/chat/conversations/create/`
+  - `GET /api/chat/conversations/{id}/`
+  - `PATCH /api/chat/conversations/{id}/assign/`
+  - `PATCH /api/chat/conversations/{id}/close/`
+- **WebSocket** : `ws://host/ws/chat/{conversation_id}/?token={jwt}`
+- **Interface démo** (`templates/chat/room.html`) : `/chat/`
+  - Design pro (bleu #1A56DB), login JWT
+  - Liste des conversations, messagerie temps réel
+  - Indicateur "écrit...", statuts des conversations
 
 ## Bloquants / points d'attention
 - Aucun
 
 ## Prochaine étape
-- Phase 4 — Application `chat` : WebSocket, messagerie temps réel
+- Phase 5 — Application `dashboard` : tableaux de bord, statistiques, agrégation
