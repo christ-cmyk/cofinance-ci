@@ -1,48 +1,67 @@
 ---
 # COFINANCE CI — Project Status
 
-## Phase actuelle : 1 — accounts (Authentification & Profils)
+## Phase actuelle : 2 — credits + repayments
 ## Dernière mise à jour : 14/06/2026
 
 ## Phases complétées
 - [x] Phase 0 — Init
 - [x] Phase 1 — accounts
+- [x] Phase 2 — credits + repayments
 
 ## Ce qui est fait (détail)
 ### Phase 0 — Init
-- Structure complète du projet Django créée :
-  - `config/` : settings (base, dev, prod), urls, wsgi, asgi (Channels)
-  - `apps/` : 7 applications métier (accounts, credits, repayments, insurance, notifications, chat, dashboard)
-  - `templates/`, `static/`, `fixtures/`
-- `requirements.txt` avec toutes les dépendances
-- `.gitignore` configuré
-- Dépôt Git initialisé
+- Structure complète du projet Django créée (config, apps, templates, static, fixtures)
+- requirements.txt, .gitignore, README.md
 
 ### Phase 1 — accounts
-- **Modèle User custom** (`apps/accounts/models.py`) :
-  - AbstractUser avec rôles (CLIENT, AGENT, ADMIN)
-  - Champs : phone, region, avatar (ImageField optionnel)
-  - Timestamps created_at / updated_at
-- **Serializers** (`apps/accounts/serializers.py`) :
-  - RegisterSerializer (validation email unique, password confirm)
-  - LoginSerializer (authentification par username/password)
-  - UserProfileSerializer (lecture + mise à jour)
-  - UserListSerializer (admin, données minimales)
-- **Views** (`apps/accounts/views.py`) :
-  - RegisterView (CreateAPIView, AllowAny, retourne JWT)
-  - LoginView (GenericAPIView, AllowAny, retourne JWT)
-  - ProfileView (RetrieveUpdateAPIView, IsAuthenticated)
-  - UserListView (ListAPIView, admin only)
-- **Permissions** (`apps/accounts/permissions.py`) :
-  - IsAdmin, IsAgent, IsClient, IsAdminOrAgent
-- **URLs** :
-  - `/api/auth/register/`, `/api/auth/login/`, `/api/auth/refresh/`, `/api/auth/profile/`
-  - `/api/users/` (admin only)
-- **Admin** : User enregistré dans l'admin Django avec champs profil
-- **Documentation** : Tous les endpoints décorés avec `@extend_schema` / `@extend_schema_view` pour drf-spectacular
+- Modèle User custom (AbstractUser + rôles CLIENT/AGENT/ADMIN)
+- Serializers : Register, Login, UserProfile, UserList
+- Views : RegisterView, LoginView, ProfileView, UserListView (admin)
+- Permissions : IsAdmin, IsAgent, IsClient, IsAdminOrAgent
+- Endpoints : `/api/auth/*`, `/api/users/*`
+- Documentation drf-spectacular sur tous les endpoints
+
+### Phase 2 — credits + repayments
+- **Modèles credits** (`apps/credits/models.py`) :
+  - LoanApplication (client, agent, amount, purpose, status, eligibility_score, documents)
+  - RepaymentSchedule (loan, installment_number, due_date, amount_due, is_paid)
+- **Services credits** (`apps/credits/services.py`) :
+  - `calculate_eligibility_score()` — score sur 100 basé sur montant et historique
+  - `generate_repayment_schedule()` — génération des échéances
+- **Vues credits** :
+  - LoanApplicationCreateView (client soumet)
+  - MyLoanListView (client voit ses demandes)
+  - LoanApplicationDetailView (client suit son dossier)
+  - LoanApplicationUpdateStatusView (agent change statut)
+  - LoanListAdminView (admin voit tout)
+- **Endpoints credits** : `/api/credits/apply/`, `/api/credits/my-loans/`, `/api/credits/{id}/`, `/api/credits/{id}/update-status/`, `/api/credits/`
+
+- **Modèle repayments** (`apps/repayments/models.py`) :
+  - Payment (schedule, amount_paid, recorded_by, payment_method, penalty)
+- **Services repayments** (`apps/repayments/services.py`) :
+  - `calculate_penalty()` — 2% du montant dû par jour de retard
+  - `get_recovery_rate()` — taux de recouvrement
+- **Vues repayments** :
+  - RecordPaymentView (agent enregistre, marque échéance payée)
+  - ClientPaymentHistoryView (client consulte)
+  - RepaymentScheduleView (client voit son échéancier)
+- **Endpoints repayments** : `/api/repayments/pay/`, `/api/repayments/history/`, `/api/repayments/schedule/`
+
+- **Notifications** (`apps/notifications/models.py`) :
+  - Notification (recipient, message, is_read, created_at)
+
+- **Tâches Celery** (`apps/repayments/tasks.py`) :
+  - `send_due_date_alert()` — J-3 avant échéance
+  - `send_overdue_alert()` — J+1 après échéance + pénalité
+
+- **Configuration Celery** :
+  - `config/celery.py` — app Celery avec autodiscover
+  - `config/__init__.py` — import celery_app
+  - Settings : broker Redis, timezone Africa/Abidjan
 
 ## Bloquants / points d'attention
 - Aucun
 
 ## Prochaine étape
-- Phase 2 — Application `credits` : modèles de crédit, endpoints CRUD
+- Phase 3 — Application `insurance` : modèles et endpoints d'assurance
