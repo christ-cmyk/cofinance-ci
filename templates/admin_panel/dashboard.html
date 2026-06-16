@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}Administration — COFINANCE CI{% endblock %}
+{% block page_title %}Tableau de bord administrateur{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label"><i class="ti ti-users"></i> Utilisateurs</div>
+    <div class="kpi-value">{{ stats.users.total }}</div>
+    <div class="kpi-sub">{{ stats.users.clients }} clients · {{ stats.users.agents }} agents</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label"><i class="ti ti-credit-card"></i> Crédits actifs</div>
+    <div class="kpi-value">{{ stats.loans.by_status.DISBURSED|default:'0' }}</div>
+    <div class="kpi-sub">{{ stats.loans.this_month }} ce mois-ci</div>
+  </div>
+  <div class="kpi-card kpi-teal">
+    <div class="kpi-label"><i class="ti ti-percentage"></i> Taux de recouvrement</div>
+    <div class="kpi-value">{{ stats.repayments.recovery_rate }}%</div>
+    <div class="kpi-sub">{{ stats.repayments.collected_this_month }} FCFA collectés</div>
+  </div>
+  <div class="kpi-card kpi-amber">
+    <div class="kpi-label"><i class="ti ti-messages"></i> Support</div>
+    <div class="kpi-value">{{ stats.support.open_conversations }}</div>
+    <div class="kpi-sub">{{ stats.support.unassigned }} non assignées</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Évolution des demandes</div>
+    <div class="chart-container">
+      <canvas id="loansChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Taux de recouvrement</div>
+    <div class="chart-container">
+      <canvas id="recoveryChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:1rem">
+  <div class="card">
+    <div class="card-title">
+      <span>Demandes récentes</span>
+    </div>
+    {% if recent_loans %}
+    <table class="table-clean">
+      <thead>
+        <tr><th>N°</th><th>Client</th><th>Montant</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for loan in recent_loans %}
+        <tr>
+          <td>#{{ loan.id }}</td>
+          <td>{{ loan.client.get_full_name|default:loan.client.username }}</td>
+          <td>{{ loan.amount }} FCFA</td>
+          <td>{% include 'components/_badge.html' with status=loan.status label=loan.get_status_display %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="ti ti-credit-card-off"></i><p>Aucune demande</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Conversations ouvertes</span>
+    </div>
+    {% if open_convs %}
+    <table class="table-clean">
+      <thead>
+        <tr><th>N°</th><th>Client</th><th>Statut</th><th>Depuis</th></tr>
+      </thead>
+      <tbody>
+        {% for conv in open_convs %}
+        <tr>
+          <td>#{{ conv.id }}</td>
+          <td>{{ conv.client.get_full_name|default:conv.client.username }}</td>
+          <td>{% include 'components/_badge.html' with status=conv.status label=conv.get_status_display %}</td>
+          <td>{{ conv.created_at|timesince }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="ti ti-message-check"></i><p>Aucune conversation ouverte</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  var loansCtx = document.getElementById('loansChart');
+  if (loansCtx) {
+    new Chart(loansCtx, {
+      type: 'line',
+      data: {
+        labels: [{% for m in chart_labels %}'{{ m }}',{% endfor %}],
+        datasets: [{
+          label: 'Demandes',
+          data: [{% for d in loans_chart_data %}{{ d }},{% endfor %}],
+          borderColor: '#185FA5',
+          backgroundColor: 'rgba(24,95,165,0.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#185FA5',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12 } } },
+          y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { family: 'Inter', size: 12 } } }
+        }
+      }
+    });
+  }
+
+  var recoveryCtx = document.getElementById('recoveryChart');
+  if (recoveryCtx) {
+    new Chart(recoveryCtx, {
+      type: 'line',
+      data: {
+        labels: [{% for m in chart_labels %}'{{ m }}',{% endfor %}],
+        datasets: [{
+          label: 'Recouvrement',
+          data: [{% for d in recovery_chart_data %}{{ d }},{% endfor %}],
+          borderColor: '#0F6E56',
+          backgroundColor: 'rgba(15,110,86,0.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#0F6E56',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12 } } },
+          y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { family: 'Inter', size: 12 }, callback: function(v) { return v + '%'; } } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

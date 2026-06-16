@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord Agent — COFINANCE CI{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label"><i class="ti ti-credit-card"></i> Demandes totales</div>
+    <div class="kpi-value">{{ total_loans }}</div>
+    <div class="kpi-sub">tous statuts confondus</div>
+  </div>
+  <div class="kpi-card kpi-amber">
+    <div class="kpi-label"><i class="ti ti-clock"></i> En attente d'analyse</div>
+    <div class="kpi-value">{{ analyzing_count }}</div>
+    <div class="kpi-sub">demandes à traiter</div>
+  </div>
+  <div class="kpi-card kpi-teal">
+    <div class="kpi-label"><i class="ti ti-messages"></i> Conversations ouvertes</div>
+    <div class="kpi-value">{{ open_conversations }}</div>
+    <div class="kpi-sub">support client</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">
+      <span>Demandes récentes</span>
+      <a href="{% url 'agent-loan-list' %}" style="font-size:13px;color:#185FA5;text-decoration:none">Voir tout</a>
+    </div>
+    {% if recent_loans %}
+    <table class="table-clean">
+      <thead>
+        <tr><th>N°</th><th>Client</th><th>Montant</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for loan in recent_loans %}
+        <tr>
+          <td>#{{ loan.id }}</td>
+          <td>{{ loan.client.get_full_name|default:loan.client.username }}</td>
+          <td>{{ loan.amount }} FCFA</td>
+          <td>{% include 'components/_badge.html' with status=loan.status label=loan.get_status_display %}</td>
+          <td><a href="{% url 'agent-loan-detail' loan.id %}" class="btn btn-sm btn-secondary">Traiter</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="ti ti-credit-card-off"></i>
+      <p>Aucune demande</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Conversations non assignées</span>
+    </div>
+    {% if unassigned_conversations %}
+    {% for conv in unassigned_conversations %}
+    <div style="padding:10px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:14px;font-weight:500">#{{ conv.id }} — {{ conv.client_name }}</div>
+        <div style="font-size:12px;color:#6B7280">Ouverte {{ conv.created_at|timesince }}</div>
+      </div>
+      <form method="post" action="{% url 'chat-assign' conv.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-primary">Prendre en charge</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+      <i class="ti ti-message-check"></i>
+      <p>Toutes les conversations sont assignées</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

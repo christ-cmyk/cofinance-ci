@@ -48,7 +48,7 @@ class Command(BaseCommand):
     def _create_users(self):
         admin = self._get_or_create_user(
             username='admin', email='admin@cofinance.ci',
-            password='admin1234', role='ADMIN',
+            password='demo1234', role='ADMIN',
             phone='+2250100000000', region='Abidjan',
             is_staff=True, is_superuser=True,
         )

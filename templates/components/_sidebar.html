@@ -1,0 +1,66 @@
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">CC</div>
+    <div>
+      <div class="sidebar-logo-text">COFINANCE CI</div>
+      <div class="sidebar-logo-sub">Microfinance</div>
+    </div>
+  </div>
+  {% if user.role == 'CLIENT' %}
+  <div class="nav-group-label">Espace Client</div>
+  <a href="{% url 'client-dashboard' %}" class="nav-item {% if active_tab == 'dashboard' %}active{% endif %}">
+    <i class="ti ti-dashboard"></i> Tableau de bord
+  </a>
+  <a href="{% url 'client-profile' %}" class="nav-item {% if active_tab == 'profile' %}active{% endif %}">
+    <i class="ti ti-user"></i> Mon profil
+  </a>
+  <a href="{% url 'client-credit-list' %}" class="nav-item {% if active_tab == 'credits' %}active{% endif %}">
+    <i class="ti ti-credit-card"></i> Mes crédits
+  </a>
+  <a href="{% url 'client-credit-apply' %}" class="nav-item {% if active_tab == 'apply' %}active{% endif %}">
+    <i class="ti ti-plus-circle"></i> Nouvelle demande
+  </a>
+  <a href="{% url 'client-repayment-list' %}" class="nav-item {% if active_tab == 'repayments' %}active{% endif %}">
+    <i class="ti ti-receipt"></i> Remboursements
+  </a>
+  <a href="{% url 'insurance-catalog' %}" class="nav-item {% if active_tab == 'insurance' %}active{% endif %}">
+    <i class="ti ti-shield"></i> Catalogue assurances
+  </a>
+  <a href="{% url 'insurance-my' %}" class="nav-item {% if active_tab == 'insurance' %}active{% endif %}">
+    <i class="ti ti-shield-check"></i> Mes assurances
+  </a>
+  <a href="{% url 'client-notifications' %}" class="nav-item {% if active_tab == 'notifications' %}active{% endif %}">
+    <i class="ti ti-bell"></i> Notifications
+  </a>
+  <a href="{% url 'chat-room' %}" class="nav-item {% if active_tab == 'chat' %}active{% endif %}">
+    <i class="ti ti-messages"></i> Support
+  </a>
+  {% elif user.role == 'AGENT' %}
+  <div class="nav-group-label">Espace Agent</div>
+  <a href="{% url 'agent-dashboard' %}" class="nav-item {% if active_tab == 'dashboard' %}active{% endif %}">
+    <i class="ti ti-dashboard"></i> Tableau de bord
+  </a>
+  <a href="{% url 'agent-loan-list' %}" class="nav-item {% if active_tab == 'loans' %}active{% endif %}">
+    <i class="ti ti-credit-card"></i> Demandes de crédit
+  </a>
+  <a href="{% url 'agent-payment-record' %}" class="nav-item {% if active_tab == 'payments' %}active{% endif %}">
+    <i class="ti ti-cash"></i> Enregistrer paiement
+  </a>
+  <a href="{% url 'agent-conversations' %}" class="nav-item {% if active_tab == 'chat' %}active{% endif %}">
+    <i class="ti ti-messages"></i> Support client
+  </a>
+  {% elif user.role == 'ADMIN' %}
+  <div class="nav-group-label">Administration</div>
+  <a href="{% url 'admin-dashboard' %}" class="nav-item {% if active_tab == 'dashboard' %}active{% endif %}">
+    <i class="ti ti-dashboard"></i> Tableau de bord
+  </a>
+  <a href="{% url 'admin-credit-list' %}" class="nav-item {% if active_tab == 'loans' %}active{% endif %}">
+    <i class="ti ti-credit-card"></i> Tous les crédits
+  </a>
+  {% endif %}
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}" class="nav-item">
+      <i class="ti ti-logout"></i> Déconnexion
+    </a>
+  </div>
+</aside>

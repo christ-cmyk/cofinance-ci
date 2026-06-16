@@ -26,8 +26,6 @@ class JWTAuthMiddleware:
         token = query.get('token', [None])[0]
         if token:
             scope['user'] = await get_user_from_token(token)
-        else:
-            scope['user'] = AnonymousUser()
         return await self.inner(scope, receive, send)
 
 

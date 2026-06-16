@@ -1,0 +1,9 @@
+<div class="card{% if extra_class %} {{ extra_class }}{% endif %}">
+  {% if title %}
+  <div class="card-title">
+    <span>{{ title }}</span>
+    {% if card_action %}{{ card_action }}{% endif %}
+  </div>
+  {% endif %}
+  {{ children }}
+</div>

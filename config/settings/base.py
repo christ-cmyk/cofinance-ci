@@ -109,6 +109,7 @@ CHANNEL_LAYERS = {
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
@@ -124,6 +125,10 @@ SPECTACULAR_SETTINGS = {
         'ConversationStatusEnum': 'apps.chat.models.Conversation.Status',
     },
 }
+
+SESSION_COOKIE_AGE = 86400
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/client/dashboard/'
 
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='redis://localhost:6379/0')
 CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default='redis://localhost:6379/0')

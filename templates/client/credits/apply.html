@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle demande — COFINANCE CI{% endblock %}
+{% block page_title %}Nouvelle demande de crédit{% endblock %}
+{% block content %}
+
+<div class="grid-2">
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="id_amount">Montant souhaité (FCFA)</label>
+        <input type="number" name="amount" id="id_amount" class="form-control" min="10000" step="1000" placeholder="100000" required oninput="updateScore(this.value)">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_purpose">Objet du crédit</label>
+        <textarea name="purpose" id="id_purpose" class="form-control" rows="3" placeholder="Décrivez l'objet de votre demande..." required></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="id_duration">Durée (mois)</label>
+          <select name="duration" id="id_duration" class="form-control" required>
+            <option value="3">3 mois</option>
+            <option value="6" selected>6 mois</option>
+            <option value="12">12 mois</option>
+            <option value="24">24 mois</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_monthly_income">Revenus mensuels estimés</label>
+          <input type="number" name="monthly_income" id="id_monthly_income" class="form-control" min="0" step="1000" placeholder="300000" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_documents">Pièce justificative</label>
+        <input type="file" name="documents" id="id_documents" class="form-control" required>
+      </div>
+      {% if error %}
+      <div class="alert alert-error">
+        <i class="ti ti-alert-circle"></i>
+        {{ error }}
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Soumettre la demande</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">Score d'éligibilité estimé</div>
+      <div style="text-align:center;padding:1rem">
+        <div id="eligibilityScore" style="font-size:48px;font-weight:500;color:#9CA3AF">—</div>
+        <div id="eligibilityLabel" style="font-size:14px;color:#6B7280;margin-top:8px">Entrez un montant pour estimer votre score</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Conseils</div>
+      <ul style="font-size:13px;color:#6B7280;line-height:1.8;padding-left:1rem">
+        <li>Les demandes de 50 000 à 500 000 FCFA sont traitées plus rapidement</li>
+        <li>Un revenu mensuel régulier augmente votre score d'éligibilité</li>
+        <li>Joignez une pièce d'identité et un justificatif de revenu</li>
+        <li>Vous recevrez une notification dès que votre dossier sera analysé</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  function updateScore(value) {
+    var scoreEl = document.getElementById('eligibilityScore');
+    var labelEl = document.getElementById('eligibilityLabel');
+    if (!value || value < 10000) {
+      scoreEl.textContent = '—';
+      scoreEl.style.color = '#9CA3AF';
+      labelEl.textContent = 'Entrez un montant pour estimer votre score';
+      return;
+    }
+    var num = parseInt(value);
+    var score = 100;
+    if (num > 500000) score -= Math.min(30, Math.floor((num - 500000) / 50000));
+    if (num > 1000000) score -= Math.min(20, Math.floor((num - 1000000) / 100000));
+    score = Math.max(0, Math.min(100, score));
+    scoreEl.textContent = score + '/100';
+    if (score >= 70) { scoreEl.style.color = '#3B6D11'; labelEl.textContent = 'Bonne éligibilité'; }
+    else if (score >= 40) { scoreEl.style.color = '#854F0B'; labelEl.textContent = 'Éligibilité moyenne'; }
+    else { scoreEl.style.color = '#A32D2D'; labelEl.textContent = 'Éligibilité faible'; }
+  }
+</script>
+{% endblock %}

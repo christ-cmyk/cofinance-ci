@@ -1,0 +1,4 @@
+<div class="alert alert-{{ type|default:'info' }}">
+  <i class="ti ti-{% if type == 'success' %}circle-check{% elif type == 'error' %}alert-circle{% elif type == 'warning' %}alert-triangle{% else %}info-circle{% endif %}"></i>
+  {{ message }}
+</div>

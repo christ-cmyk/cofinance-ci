@@ -84,7 +84,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             return (
                 user == conv.client or
                 user == conv.agent or
-                user.role == 'ADMIN'
+                user.role == 'ADMIN' or
+                (user.role == 'AGENT' and conv.status == 'OPEN')
             )
         except Conversation.DoesNotExist:
             return False

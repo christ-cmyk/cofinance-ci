@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Mes souscriptions — COFINANCE CI{% endblock %}
+{% block page_title %}Mes polices d'assurance{% endblock %}
+{% block content %}
+
+<div class="card">
+  {% if subscriptions %}
+  <table class="table-clean">
+    <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Type</th>
+        <th>Prime</th>
+        <th>Début</th>
+        <th>Fin</th>
+        <th>Statut</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sub in subscriptions %}
+      <tr>
+        <td>{{ sub.product.name }}</td>
+        <td><span class="badge badge-open">{{ sub.product.coverage_type }}</span></td>
+        <td>{{ sub.product.premium }} FCFA/mois</td>
+        <td>{{ sub.start_date|date:'d/m/Y' }}</td>
+        <td>{{ sub.end_date|date:'d/m/Y' }}</td>
+        <td>
+          {% if sub.is_active %}
+          <span class="badge badge-approved">Active</span>
+          {% else %}
+          <span class="badge badge-closed">Expirée</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <i class="ti ti-shield-off"></i>
+    <p>Vous n'avez pas encore souscrit à une assurance</p>
+    <a href="{% url 'insurance-catalog' %}" class="btn btn-primary btn-sm" style="margin-top:12px">Voir le catalogue</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

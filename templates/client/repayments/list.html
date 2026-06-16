@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Remboursements — COFINANCE CI{% endblock %}
+{% block page_title %}Historique des remboursements{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label"><i class="ti ti-cash"></i> Total remboursé</div>
+    <div class="kpi-value">{{ total_paid }} FCFA</div>
+  </div>
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label"><i class="ti ti-calendar"></i> Prochaine échéance</div>
+    <div class="kpi-value">{{ next_due.amount_due|default:'0' }} FCFA</div>
+    <div class="kpi-sub">{{ next_due.due_date|default:'—' }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Paiements effectués</div>
+    {% if payments %}
+    <table class="table-clean">
+      <thead>
+        <tr><th>Date</th><th>Montant</th><th>Méthode</th><th>Pénalité</th></tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>{{ p.paid_at|date:'d/m/Y' }}</td>
+          <td>{{ p.amount_paid }} FCFA</td>
+          <td>{{ p.payment_method }}</td>
+          <td>{% if p.penalty > 0 %}{{ p.penalty }} FCFA{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="ti ti-cash-off"></i>
+      <p>Aucun paiement enregistré</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Évolution mensuelle</div>
+    <div class="chart-container">
+      <canvas id="paymentChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  var ctx = document.getElementById('paymentChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: [{% for m in chart_labels %}'{{ m }}',{% endfor %}],
+        datasets: [{
+          label: 'Remboursé',
+          data: [{% for d in chart_data %}{{ d }},{% endfor %}],
+          backgroundColor: 'rgba(24,95,165,0.7)',
+          borderColor: '#185FA5',
+          borderWidth: 1,
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12 } } },
+          y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { family: 'Inter', size: 12 } } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

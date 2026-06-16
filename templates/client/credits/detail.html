@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Crédit #{{ loan.id }} — COFINANCE CI{% endblock %}
+{% block page_title %}Crédit #{{ loan.id }}{% endblock %}
+{% block content %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Informations générales</div>
+    <table class="table-clean">
+      <tbody>
+        <tr><td style="color:#6B7280">Montant</td><td style="font-weight:500">{{ loan.amount }} FCFA</td></tr>
+        <tr><td style="color:#6B7280">Objet</td><td>{{ loan.purpose }}</td></tr>
+        <tr><td style="color:#6B7280">Statut</td><td>{% include 'components/_badge.html' with status=loan.status label=loan.get_status_display %}</td></tr>
+        <tr><td style="color:#6B7280">Score d'éligibilité</td><td>{% if loan.eligibility_score %}{{ loan.eligibility_score }}/100{% else %}En attente{% endif %}</td></tr>
+        <tr><td style="color:#6B7280">Soumis le</td><td>{{ loan.submitted_at|date:'d/m/Y à H:i' }}</td></tr>
+        {% if loan.agent %}<tr><td style="color:#6B7280">Agent assigné</td><td>{{ loan.agent.get_full_name|default:loan.agent.username }}</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Échéancier</div>
+    {% if schedule %}
+    <table class="table-clean">
+      <thead>
+        <tr><th>N°</th><th>Échéance</th><th>Montant</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for s in schedule %}
+        <tr>
+          <td>{{ s.installment_number }}</td>
+          <td>{{ s.due_date|date:'d/m/Y' }}</td>
+          <td>{{ s.amount_due }} FCFA</td>
+          <td>
+            {% if s.is_paid %}
+            <span class="badge badge-approved">Payé</span>
+            {% else %}
+              {% if s.due_date < today %}
+              <span class="badge badge-rejected">Pénalité</span>
+              {% else %}
+              <span class="badge badge-open">À venir</span>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="ti ti-calendar-off"></i>
+      <p>Échéancier non disponible</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<a href="{% url 'client-credit-list' %}" class="btn btn-secondary" style="margin-top:1rem">
+  <i class="ti ti-arrow-left"></i> Retour à la liste
+</a>
+{% endblock %}

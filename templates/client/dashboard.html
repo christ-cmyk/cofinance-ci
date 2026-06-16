@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Tableau de bord — COFINANCE CI{% endblock %}
+{% block page_title %}Bonjour, {{ user.first_name|default:user.username }} {% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-label"><i class="ti ti-credit-card"></i> Crédit en cours</div>
+    <div class="kpi-value">{{ current_loan.amount|default:'0' }} FCFA</div>
+    <div class="kpi-sub">{{ current_loan.status|default:'Aucun crédit actif' }}</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label"><i class="ti ti-calendar"></i> Prochain paiement</div>
+    <div class="kpi-value">{{ next_payment.amount_due|default:'0' }} FCFA</div>
+    <div class="kpi-sub">{{ next_payment.due_date|default:'Aucun' }}</div>
+  </div>
+  <div class="kpi-card kpi-teal">
+    <div class="kpi-label"><i class="ti ti-shield"></i> Assurance active</div>
+    <div class="kpi-value">{{ active_insurance_count }}</div>
+    <div class="kpi-sub">police(s) en cours</div>
+  </div>
+  <div class="kpi-card kpi-amber">
+    <div class="kpi-label"><i class="ti ti-bell"></i> Notifications</div>
+    <div class="kpi-value">{{ unread_count }}</div>
+    <div class="kpi-sub">non lue(s)</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">
+      <span>Dernières demandes de crédit</span>
+      <a href="{% url 'client-credit-list' %}" style="font-size:13px;color:#185FA5;text-decoration:none">Voir tout</a>
+    </div>
+    {% if recent_loans %}
+    <table class="table-clean">
+      <thead>
+        <tr><th>Date</th><th>Montant</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for loan in recent_loans %}
+        <tr>
+          <td>{{ loan.submitted_at|date:'d/m/Y' }}</td>
+          <td>{{ loan.amount }} FCFA</td>
+          <td>{% include 'components/_badge.html' with status=loan.status label=loan.get_status_display %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="ti ti-credit-card-off"></i>
+      <p>Aucune demande de crédit pour le moment</p>
+      <a href="{% url 'client-credit-apply' %}" class="btn btn-primary btn-sm" style="margin-top:12px">Faire une demande</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Évolution des remboursements</span>
+    </div>
+    <div class="chart-container">
+      <canvas id="repaymentChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:1rem">
+  <a href="{% url 'chat-room' %}" class="btn btn-secondary">
+    <i class="ti ti-messages"></i> Contacter le support
+  </a>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  var ctx = document.getElementById('repaymentChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [{% for m in repayment_labels %}'{{ m }}',{% endfor %}],
+        datasets: [{
+          label: 'Remboursé',
+          data: [{% for d in repayment_data %}{{ d }},{% endfor %}],
+          borderColor: '#185FA5',
+          backgroundColor: 'rgba(24,95,165,0.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#185FA5',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12 } } },
+          y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { family: 'Inter', size: 12 } } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

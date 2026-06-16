@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — COFINANCE CI{% endblock %}
+{% block page_title %}Mes notifications{% endblock %}
+{% block content %}
+
+<div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+  <form method="post" action="{% url 'notification-read-all' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-secondary">
+      <i class="ti ti-check-all"></i> Tout marquer comme lu
+    </button>
+  </form>
+</div>
+
+<div class="card">
+  {% if notifications %}
+  {% for notif in notifications %}
+  <div class="notif-item {% if not notif.is_read %}unread{% endif %}">
+    <div class="notif-icon {{ notif.notif_type|lower }}">
+      <i class="ti ti-{% if notif.notif_type == 'CREDIT_STATUS' %}credit-card{% elif notif.notif_type == 'PAYMENT' %}cash{% elif notif.notif_type == 'INSURANCE' %}shield{% else %}message{% endif %}"></i>
+    </div>
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:500;margin-bottom:2px">{{ notif.title }}</div>
+      <div style="font-size:13px;color:#6B7280">{{ notif.message }}</div>
+      <div style="font-size:11px;color:#9CA3AF;margin-top:4px">{{ notif.created_at|timesince }}</div>
+    </div>
+    {% if not notif.is_read %}
+    <form method="post" action="{% url 'notification-read' notif.id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-secondary" style="flex-shrink:0">
+        <i class="ti ti-check"></i>
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <i class="ti ti-bell-off"></i>
+    <p>Aucune notification</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

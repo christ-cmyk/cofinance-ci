@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Demandes de crédit — COFINANCE CI{% endblock %}
+{% block page_title %}Toutes les demandes de crédit{% endblock %}
+{% block content %}
+
+<div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap">
+  <a href="?status=" class="btn btn-sm {% if not current_filter %}btn-primary{% else %}btn-secondary{% endif %}">Tous</a>
+  <a href="?status=SUBMITTED" class="btn btn-sm {% if current_filter == 'SUBMITTED' %}btn-primary{% else %}btn-secondary{% endif %}">Soumise</a>
+  <a href="?status=ANALYZING" class="btn btn-sm {% if current_filter == 'ANALYZING' %}btn-primary{% else %}btn-secondary{% endif %}">En analyse</a>
+  <a href="?status=APPROVED" class="btn btn-sm {% if current_filter == 'APPROVED' %}btn-primary{% else %}btn-secondary{% endif %}">Approuvée</a>
+  <a href="?status=DISBURSED" class="btn btn-sm {% if current_filter == 'DISBURSED' %}btn-primary{% else %}btn-secondary{% endif %}">Décaissée</a>
+  <a href="?status=REJECTED" class="btn btn-sm {% if current_filter == 'REJECTED' %}btn-primary{% else %}btn-secondary{% endif %}">Rejetée</a>
+</div>
+
+<div class="card">
+  {% if loans %}
+  <table class="table-clean">
+    <thead>
+      <tr>
+        <th>N°</th>
+        <th>Client</th>
+        <th>Région</th>
+        <th>Montant</th>
+        <th>Score</th>
+        <th>Statut</th>
+        <th>Agent</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td>#{{ loan.id }}</td>
+        <td>{{ loan.client.get_full_name|default:loan.client.username }}</td>
+        <td>{{ loan.client.region|default:'—' }}</td>
+        <td>{{ loan.amount }} FCFA</td>
+        <td>{% if loan.eligibility_score %}{{ loan.eligibility_score }}/100{% else %}—{% endif %}</td>
+        <td>{% include 'components/_badge.html' with status=loan.status label=loan.get_status_display %}</td>
+        <td>{% if loan.agent %}{{ loan.agent.get_full_name|default:loan.agent.username }}{% else %}—{% endif %}</td>
+        <td><a href="{% url 'agent-loan-detail' loan.id %}" class="btn btn-sm btn-secondary">Détail</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <i class="ti ti-credit-card-off"></i>
+    <p>Aucune demande trouvée</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

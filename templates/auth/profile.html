@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil — COFINANCE CI{% endblock %}
+{% block page_title %}Mon profil{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width:600px">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:1.5rem">
+      <div class="avatar" style="width:64px;height:64px;font-size:24px">
+        {% firstof user.first_name|first|upper user.username|first|upper %}
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:500">{{ user.get_full_name|default:user.username }}</div>
+        <div style="font-size:13px;color:#6B7280">{{ user.email }}</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="id_first_name">Prénom</label>
+        <input type="text" name="first_name" id="id_first_name" class="form-control" value="{{ user.first_name }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_last_name">Nom</label>
+        <input type="text" name="last_name" id="id_last_name" class="form-control" value="{{ user.last_name }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="id_phone">Téléphone</label>
+      <input type="text" name="phone" id="id_phone" class="form-control" value="{{ user.phone }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="id_region">Région</label>
+      <select name="region" id="id_region" class="form-control">
+        <option value="">Sélectionnez votre région</option>
+        {% for r in regions %}
+        <option value="{{ r }}" {% if user.region == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Rôle</label>
+      <input type="text" class="form-control" value="{{ user.get_role_display }}" disabled>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </form>
+</div>
+{% endblock %}

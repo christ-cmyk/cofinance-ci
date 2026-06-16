@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Support — COFINANCE CI{% endblock %}
+{% block page_title %}Support client{% endblock %}
+{% block content %}
+
+<div class="chat-layout">
+  <div class="card chat-list">
+    <div class="card-title">Conversations</div>
+    <div id="conversationList">
+      {% for conv in conversations %}
+      <div class="chat-item {% if conv.id == active_conv_id %}active{% endif %}" onclick="openConversation({{ conv.id }})">
+        <div class="chat-item-name">#{{ conv.id }} {% if user.role != 'CLIENT' %}{{ conv.client_name }}{% endif %}</div>
+        <div class="chat-item-preview">
+          {% include 'components/_badge.html' with status=conv.status label=conv.get_status_display %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:1rem">
+        <p style="font-size:13px">Aucune conversation</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% if user.role == 'CLIENT' %}
+    <button class="btn btn-primary btn-sm" style="width:100%;margin-top:12px" onclick="createConversation()">
+      <i class="ti ti-plus"></i> Nouvelle conversation
+    </button>
+    {% endif %}
+  </div>
+
+  <div class="card chat-window">
+    <div id="chatHeader" style="padding-bottom:12px;border-bottom:0.5px solid rgba(0,0,0,0.08);margin-bottom:12px">
+      <div style="font-weight:500;font-size:15px" id="chatTitle">Sélectionnez une conversation</div>
+      <div style="font-size:12px;color:#6B7280" id="chatStatus"></div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="empty-state" style="padding:2rem">
+        <i class="ti ti-message-off"></i>
+        <p>Sélectionnez une conversation pour commencer</p>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#6B7280;font-style:italic;padding:4px 0;min-height:24px" id="typingIndicator"></div>
+    <div class="chat-input-bar" id="chatInputBar" style="display:none">
+      <input type="text" id="msgInput" placeholder="Écrivez votre message..." onkeydown="if(event.key==='Enter') sendMessage()" oninput="sendTyping()">
+      <button class="chat-send-btn" onclick="sendMessage()">
+        <i class="ti ti-send"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<input type="hidden" id="currentUser" value="{{ user.id }}">
+<input type="hidden" id="currentUserName" value="{{ user.get_full_name|default:user.username }}">
+{% endblock %}
+{% block extra_js %}
+<script>
+  let currentConvId = null;
+  let ws = null;
+  let typingTimeout = null;
+
+  async function openConversation(convId) {
+    if (ws) ws.close();
+    currentConvId = convId;
+    try {
+      const res = await fetch('/api/chat/conversations/' + convId + '/');
+      const data = await res.json();
+      document.getElementById('chatTitle').textContent = '#' + data.id + ' — ' + data.client_name;
+      document.getElementById('chatStatus').textContent = data.status + (data.agent_name ? ' | Agent: ' + data.agent_name : '');
+      const container = document.getElementById('chatMessages');
+      container.innerHTML = '';
+      data.messages.forEach(m => {
+        appendMessage(m.content, m.sender === parseInt(document.getElementById('currentUser').value) ? 'agent' : 'client', m.sender_name || 'User');
+      });
+      document.getElementById('chatInputBar').style.display = 'flex';
+      connectWebSocket();
+    } catch(e) { console.error(e); }
+  }
+
+  function connectWebSocket() {
+    if (!currentConvId) return;
+    const url = 'ws://' + window.location.host + '/ws/chat/' + currentConvId + '/';
+    ws = new WebSocket(url);
+    ws.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      if (data.type === 'typing') {
+        document.getElementById('typingIndicator').textContent = data.username + ' écrit...';
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => document.getElementById('typingIndicator').textContent = '', 2000);
+      } else if (data.content) {
+        const isOwn = data.sender_id === parseInt(document.getElementById('currentUser').value);
+        appendMessage(data.content, isOwn ? 'agent' : 'client', data.sender);
+      }
+    };
+    ws.onclose = function() { ws = null; };
+  }
+
+  function appendMessage(text, type, sender) {
+    const container = document.getElementById('chatMessages');
+    const empty = container.querySelector('.empty-state');
+    if (empty) empty.remove();
+    const div = document.createElement('div');
+    div.className = 'msg-bubble ' + type;
+    div.innerHTML = text + '<div class="msg-time">' + sender + '</div>';
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify({type: 'message', message: text}));
+    input.value = '';
+  }
+
+  function sendTyping() {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify({type: 'typing'}));
+  }
+
+  async function createConversation() {
+    try {
+      const res = await fetch('/api/chat/conversations/create/', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok) { openConversation(data.id); }
+    } catch(e) { console.error(e); }
+  }
+</script>
+{% endblock %}

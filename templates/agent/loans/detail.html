@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Crédit #{{ loan.id }} — COFINANCE CI{% endblock %}
+{% block page_title %}Crédit #{{ loan.id }} — {{ loan.client.get_full_name|default:loan.client.username }}{% endblock %}
+{% block content %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Dossier client</div>
+    <table class="table-clean">
+      <tbody>
+        <tr><td style="color:#6B7280">Client</td><td>{{ loan.client.get_full_name|default:loan.client.username }}</td></tr>
+        <tr><td style="color:#6B7280">Email</td><td>{{ loan.client.email }}</td></tr>
+        <tr><td style="color:#6B7280">Téléphone</td><td>{{ loan.client.phone }}</td></tr>
+        <tr><td style="color:#6B7280">Région</td><td>{{ loan.client.region }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Détail de la demande</div>
+    <table class="table-clean">
+      <tbody>
+        <tr><td style="color:#6B7280">Montant</td><td style="font-weight:500">{{ loan.amount }} FCFA</td></tr>
+        <tr><td style="color:#6B7280">Objet</td><td>{{ loan.purpose }}</td></tr>
+        <tr><td style="color:#6B7280">Score</td><td>{% if loan.eligibility_score %}{{ loan.eligibility_score }}/100{% else %}Non calculé{% endif %}</td></tr>
+        <tr><td style="color:#6B7280">Statut</td><td>{% include 'components/_badge.html' with status=loan.status label=loan.get_status_display %}</td></tr>
+        <tr><td style="color:#6B7280">Soumis le</td><td>{{ loan.submitted_at|date:'d/m/Y H:i' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if loan.status != 'REJECTED' and loan.status != 'DISBURSED' %}
+<div class="card" style="margin-top:1rem">
+  <div class="card-title">Mettre à jour le statut</div>
+  <form method="post" action="{% url 'agent-loan-update-status' loan.id %}" style="display:flex;gap:8px;align-items:flex-end">
+    {% csrf_token %}
+    <div class="form-group" style="margin-bottom:0;flex:1">
+      <select name="status" class="form-control">
+        {% if loan.status == 'SUBMITTED' %}<option value="ANALYZING">Passer en analyse</option>{% endif %}
+        {% if loan.status == 'ANALYZING' %}
+        <option value="APPROVED">Approuver</option>
+        <option value="REJECTED">Rejeter</option>
+        {% endif %}
+        {% if loan.status == 'APPROVED' %}<option value="DISBURSED">Marquer comme décaissé</option>{% endif %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Appliquer</button>
+  </form>
+</div>
+{% endif %}
+
+<a href="{% url 'agent-loan-list' %}" class="btn btn-secondary" style="margin-top:1rem">
+  <i class="ti ti-arrow-left"></i> Retour à la liste
+</a>
+{% endblock %}

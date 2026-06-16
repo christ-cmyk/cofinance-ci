@@ -1,0 +1,19 @@
+<div class="topbar">
+  <div class="topbar-title">{% block page_title %}{{ page_title|default:'' }}{% endblock %}</div>
+  <div class="topbar-actions">
+    {% if user.role == 'CLIENT' %}
+    <a href="{% url 'client-notifications' %}" class="notif-btn">
+      <i class="ti ti-bell"></i>
+      {% if unread_count %}
+      <span class="notif-badge">{{ unread_count }}</span>
+      {% endif %}
+    </a>
+    {% endif %}
+    <div class="user-chip">
+      <div class="avatar">
+        {% firstof user.first_name|first|upper user.username|first|upper %}
+      </div>
+      <span>{{ user.get_full_name|default:user.username }}</span>
+    </div>
+  </div>
+</div>

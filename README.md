@@ -96,25 +96,24 @@ http://localhost:8000/api/schema/
 ## Démo du chat en temps réel
 
 1. Lancez le serveur ASGI : `daphne -p 8000 config.asgi:application`
-2. Ouvrez http://localhost:8000/chat/ dans **deux onglets** navigateur
-3. Connectez un onglet en tant que **client** et l'autre en tant qu'**agent**
-4. Créez une conversation depuis le compte client
-5. Les messages apparaissent en temps réel dans les deux onglets
-
-> **Important** : Le WebSocket nécessite un token JWT valide. Connectez-vous via l'interface de démo pour obtenir automatiquement le token.
+2. Ouvrez http://localhost:8000/login/ et connectez-vous
+3. Ouvrez un **second onglet** (ou un second navigateur) et connectez-vous avec un autre compte
+4. Allez dans l'interface chat : `/client/chat/` ou `/agent/chat/`
+5. Créez une conversation depuis le compte client
+6. Les messages apparaissent en temps réel dans les deux onglets
 
 ## Comptes de démo
 
 Après avoir exécuté `python manage.py seed_db` :
 
-| Rôle | Identifiant | Mot de passe |
-|------|-------------|--------------|
-| Admin | `admin` | `admin1234` |
-| Agent 1 | `agent1` | `demo1234` |
-| Agent 2 | `agent2` | `demo1234` |
-| Agent 3 | `agent3` | `demo1234` |
-| Client 1 | `client1` | `demo1234` |
-| ... | `client2..10` | `demo1234` |
+| Rôle | Email | Mot de passe |
+|------|-------|--------------|
+| Admin | `admin@cofinance.ci` | `admin1234` |
+| Agent 1 | `agent1@cofinance.ci` | `demo1234` |
+| Agent 2 | `agent2@cofinance.ci` | `demo1234` |
+| Agent 3 | `agent3@cofinance.ci` | `demo1234` |
+| Client 1 | `client1@cofinance.ci` | `demo1234` |
+| ... | `client2..10@cofinance.ci` | `demo1234` |
 
 ## Fixtures
 
